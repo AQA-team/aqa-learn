@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { MainPage } from '../pages/main.page.js';
 import { qase } from 'playwright-qase-reporter';
 import CheckoutBuilder from './builders/checkoutBuilder.js';
+import { UserFactory } from './factories/user.factory';
 
 test.describe('Card Payment', () => {
   let mainPage;
@@ -186,4 +187,67 @@ test.describe('UI-tests for BurgerShop', { tag: ['@ui'] }, () => {
       await expect.poll(() => cart.getTotalPrice()).toBe(price);
     }
   );
+
+  test.describe('Registration', () => {
+    let mainPage;
+
+    const existingUser = UserFactory.createUser({
+      fullName: 'Test',
+      email: 'test@gmail.com',
+      password: 'abc123',
+    });
+
+    test.beforeEach(async ({ page }) => {
+      mainPage = new MainPage(page);
+      await mainPage.openPage();
+
+      await mainPage.headerComponent.startRegister();
+      await mainPage.registerComponent.registration(existingUser);
+      await expect(mainPage.registerComponent.registerStatus).toBeVisible();
+      await mainPage.openPage();
+    });
+
+    test(
+      'Reject registration with an already registered email',
+      { tag: ['@registration'] },
+      async () => {
+        qase.id(14);
+        const register = mainPage.registerComponent;
+
+        const newUser = UserFactory.createUser({
+          fullName: 'NewTest',
+          email: existingUser.email,
+          password: '123abc',
+        });
+
+        await test.step('Click the "Register" button in the header', async () => {
+          await mainPage.headerComponent.startRegister();
+          await expect(register.fullNameField).toBeVisible();
+        });
+
+        await test.step('Enter a valid name in the "Full Name" field', async () => {
+          await register.fillFullName(newUser.fullName);
+          await expect(register.fullNameField).toHaveValue(newUser.fullName);
+        });
+
+        await test.step('Enter the email address of the existing test account in the "Email" field', async () => {
+          await register.fillEmail(newUser.email);
+          await expect(register.emailField).toHaveValue(newUser.email);
+        });
+
+        await test.step('Enter a valid password in the "Password" field', async () => {
+          await register.fillPassword(newUser.password);
+          await expect(register.passwordField).toHaveValue(newUser.password);
+        });
+
+        await test.step('Click the "Register" button', async () => {
+          await register.submit();
+          await expect(register.statusMsg).toBeVisible();
+          await expect(register.statusMsg).toHaveText(
+            'Email already registered'
+          );
+        });
+      }
+    );
+  });
 });
