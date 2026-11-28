@@ -14,6 +14,7 @@ export class CartComponent {
     this.cartCounter = page.locator('#cart-count');
     this.emptyCaption = page.locator('.empty-cart');
     this.cartSection = page.locator('#cart-overlay');
+    this.addToPlannerBtn = page.locator('#add-to-planner-btn');
   }
 
   async getCaloriesNearPrice() {
@@ -64,5 +65,18 @@ export class CartComponent {
       calories: item.locator('.calorie-badge'),
       quantity: item.locator('.quantity-value'),
     };
+  }
+
+  async clickAddToPlanner() {
+    await this.addToPlannerBtn.click();
+  }
+
+  async handleDialogs(day) {
+    let dialogs = [];
+    this.page.on('dialog', async (dialog) => {
+      dialogs.push({ type: dialog.type(), message: dialog.message() });
+      await dialog.accept(day);
+    });
+    return dialogs;
   }
 }

@@ -250,4 +250,39 @@ test.describe('UI-tests for BurgerShop', { tag: ['@ui'] }, () => {
       }
     );
   });
+
+  test.describe('API tests for registration', () => {
+    test(
+      'Successful new user registration via API (POST /exec)',
+      { tag: ['@api', '@registration'] },
+      async ({ request }) => {
+        qase.id(2);
+
+        const user = UserFactory.createUser({
+          fullName: 'Test',
+          password: '11111111',
+        });
+
+        await test.step('Send a POST request to the registration endpoint with valid new user credentials', async () => {
+          const response = await request.post(
+            'https://script.google.com/macros/s/AKfycby_7eFROFNx8dSiBI246U26E0uRDY4aWY7qMKGXfCUkeYgiEMutWupPUYqKqM9b6k3D/exec',
+            {
+              form: {
+                name: user.fullName,
+                email: user.email,
+                password: user.password,
+                action: 'register',
+              },
+            }
+          );
+
+          expect(response.status()).toBe(200);
+          expect(response.ok()).toBeTruthy();
+
+          const body = await response.json();
+          expect(body).toEqual({ status: 'success' });
+        });
+      }
+    );
+  });
 });
