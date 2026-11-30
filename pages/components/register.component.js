@@ -26,9 +26,9 @@ export class RegisterComponent {
   }
 
   async registration(user) {
-    await this.fillFullName(user.fullName);
-    await this.fillEmail(user.email);
-    await this.fillPassword(user.password);
-    await this.submit();
+    await this.fullNameField.fill(user.fullName);
+    await this.emailField.fill(user.email);
+    await this.passwordField.fill(user.password);
+    await this.registerSubmit.click();
   }
 }

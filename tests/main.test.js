@@ -1,21 +1,24 @@
 import { test, expect } from '@playwright/test';
 import { MainPage } from '../pages/main.page.js';
+import { UserFactory } from './factories/user.factory';
 import { qase } from 'playwright-qase-reporter';
 import CheckoutBuilder from './builders/checkoutBuilder.js';
-import { UserFactory } from './factories/user.factory';
 
 test.describe('Card Payment', () => {
   let mainPage;
+  let user;
 
   test.beforeEach('Authorization', async ({ page }) => {
     mainPage = new MainPage(page);
+    user = UserFactory.createUser();
+
     await mainPage.openPage();
     await mainPage.headerComponent.startRegister();
-    await mainPage.registerComponent.registration();
+    await mainPage.registerComponent.registration(user);
     await expect(mainPage.registerComponent.registerStatus).toHaveText(
       'Registration successful!'
     );
-    await mainPage.loginComponent.login();
+    await mainPage.loginComponent.login(user);
   });
 
   test('Checking the card payment', { tag: ['@paymentCard'] }, async () => {
@@ -29,23 +32,27 @@ test.describe('Card Payment', () => {
     ).toBeHidden();
   });
 
-  test('Checkout empty cart', { tag: ['@emptyCheckout'] }, async ({ page }) => {
-    qase.id(6);
-    page.on('dialog', async (dialog) => {
-      const message = dialog.message();
-      await dialog.accept();
-      expect(message).toContain('Cart is empty!');
-    });
-
-    await mainPage.cartComponent.clickCartIcon();
+  test('Close checkout page', { tag: ['@closeCheckout'] }, async () => {
+    qase.id(9);
+    let userInfo = new CheckoutBuilder().withPaymentMethod('card').build();
+    await mainPage.addToCart();
     await mainPage.cartComponent.openCheckout();
+    await mainPage.cartComponent.checkoutComponent.checkout(userInfo);
+    await expect(
+      mainPage.cartComponent.checkoutComponent.closeCheckoutBtn
+    ).toHaveRole('button');
+    await mainPage.cartComponent.checkoutComponent.closeCheckout();
+    await expect(
+      mainPage.cartComponent.checkoutComponent.orderModel
+    ).toBeHidden();
   });
 
   test(
     'Place an order for delivery items from the cart, payment on delivery',
     { tag: ['@paymentDelivery'] },
-    async () => {
+    async ({ page }) => {
       qase.id(3);
+      mainPage = new MainPage(page);
       let userInfo = new CheckoutBuilder()
         .withPaymentMethod('delivery')
         .build();
@@ -57,6 +64,71 @@ test.describe('Card Payment', () => {
       ).toBeHidden();
     }
   );
+});
+
+test.describe('Login UI', () => {
+  let mainPage;
+  let user;
+  let wrongUser;
+
+  test.beforeEach('Registration', async ({ page }) => {
+    mainPage = new MainPage(page);
+    user = UserFactory.createUser();
+
+    await mainPage.openPage();
+    await mainPage.registerComponent.startRegister();
+    await mainPage.registerComponent.registration(user);
+    await expect(mainPage.registerComponent.registerStatus).toHaveText(
+      'Registration successful!'
+    );
+  });
+
+  test('Login', { tag: ['@login'] }, async () => {
+    qase.id(8);
+    await mainPage.loginComponent.login(user);
+    await expect(mainPage.userName).toHaveText(user.fullName);
+  });
+
+  test(
+    'Login with invalid credentials',
+    { tag: ['@loginInvalid'] },
+    async () => {
+      qase.id(19);
+      wrongUser = UserFactory.createUserWithWrongPassword();
+      await mainPage.loginComponent.login(wrongUser);
+      await expect(mainPage.loginComponent.loginStatus).toHaveText(
+        'Invalid email or password'
+      );
+    }
+  );
+});
+
+test.describe('Registration', () => {
+  let mainPage;
+
+  test('Registration', { tag: ['@registrationUI'] }, async ({ page }) => {
+    qase.id(10);
+    mainPage = new MainPage(page);
+    await mainPage.openPage();
+    await mainPage.registerComponent.startRegister();
+    await mainPage.registerComponent.registration();
+    await expect(mainPage.registerComponent.registerStatus).toHaveText(
+      'Registration successful!'
+    );
+  });
+
+  test('Checkout empty cart', { tag: ['@emptyCheckout'] }, async ({ page }) => {
+    qase.id(6);
+    mainPage = new MainPage(page);
+    page.on('dialog', async (dialog) => {
+      const message = dialog.message();
+      await dialog.accept();
+      expect(message).toContain('Cart is empty!');
+    });
+
+    await mainPage.cartComponent.clickCartIcon();
+    await mainPage.cartComponent.openCheckout();
+  });
 });
 
 test.describe('UI-tests for BurgerShop', { tag: ['@ui'] }, () => {
@@ -188,7 +260,7 @@ test.describe('UI-tests for BurgerShop', { tag: ['@ui'] }, () => {
     }
   );
 
-  test.describe('Registration', () => {
+  test.describe('Registration UI', () => {
     let mainPage;
 
     const existingUser = UserFactory.createUser({
@@ -209,7 +281,7 @@ test.describe('UI-tests for BurgerShop', { tag: ['@ui'] }, () => {
 
     test(
       'Reject registration with an already registered email',
-      { tag: ['@registration'] },
+      { tag: ['@registrationUsedEmail'] },
       async () => {
         qase.id(14);
         const register = mainPage.registerComponent;
@@ -254,7 +326,7 @@ test.describe('UI-tests for BurgerShop', { tag: ['@ui'] }, () => {
   test.describe('API tests for registration', () => {
     test(
       'Successful new user registration via API (POST /exec)',
-      { tag: ['@api', '@registration'] },
+      { tag: ['@apiRegistration'] },
       async ({ request }) => {
         qase.id(2);
 
