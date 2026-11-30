@@ -15,6 +15,10 @@ export class UserFactory {
     return { ...defaultUser, ...overrides };
   }
 
+  static createUserWithEmail(email, overrides = {}) {
+    return this.createUser({ email, ...overrides });
+  }
+
   static createUserWithWrongPassword(overrides = {}) {
     const user = this.createUser(overrides);
 
