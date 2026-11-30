@@ -3,6 +3,7 @@ import { MainPage } from '../pages/main.page';
 import { MenuPlannerPage } from '../pages/menuPlanner.page';
 import { qase } from 'playwright-qase-reporter';
 import { UserFactory } from './factories/user.factory.js';
+import { WeightLossPlanBuilder } from './builders/weightLossPlanBuilder.js';
 
 test.describe('Menu Planner tests for authorised user', () => {
   let mainPage;
@@ -93,15 +94,15 @@ test.describe('Menu Planner tests for authorised user', () => {
       async ({ page }) => {
         qase.id(13);
         const menuPlannerPage = new MenuPlannerPage(page);
-        const data = {
-          weight: 60,
-          target: 55,
-          height: 177,
-          age: 20,
-          gender: 'female',
-          activity: 'light',
-          speed: 0.5,
-        };
+        const data = new WeightLossPlanBuilder()
+          .withWeight(60)
+          .withTarget(55)
+          .withHeight(177)
+          .withAge(20)
+          .female()
+          .withActivity('light')
+          .withSpeed(0.5)
+          .build();
 
         await test.step('Enter a value in the “Current Weight (kg)” field', async () => {
           await menuPlannerPage.setCurrentWeight(data.weight);
