@@ -6,21 +6,29 @@ export class RegisterComponent {
     this.passwordField = page.locator('//*[@id="register-password"]');
     this.registerSubmit = page.locator('//*[@id="register-submit"]');
     this.registerStatus = page.locator('//*[@id="register-success"]');
-    this.registerBtn = page.locator('#register-btn');
+    this.statusMsg = page.locator('#register-status');
   }
 
-  async startRegister() {
-    await this.registerBtn.click();
+  async fillFullName(value) {
+    await this.fullNameField.fill(value);
   }
 
-  async registration(
-    fullname = 'Bogdan',
-    email = 'test@gmail.com',
-    password = '123456'
-  ) {
-    await this.fullNameField.fill(fullname);
-    await this.emailField.fill(email);
-    await this.passwordField.fill(password);
+  async fillEmail(value) {
+    await this.emailField.fill(value);
+  }
+
+  async fillPassword(value) {
+    await this.passwordField.fill(value);
+  }
+
+  async submit() {
     await this.registerSubmit.click();
+  }
+
+  async registration(user) {
+    await this.fillFullName(user.fullName);
+    await this.fillEmail(user.email);
+    await this.fillPassword(user.password);
+    await this.submit();
   }
 }
