@@ -64,6 +64,19 @@ test.describe('Card Payment', () => {
       ).toBeHidden();
     }
   );
+
+  test('Checkout empty cart', { tag: ['@emptyCheckout'] }, async ({ page }) => {
+    qase.id(6);
+    mainPage = new MainPage(page);
+    page.on('dialog', async (dialog) => {
+      const message = dialog.message();
+      await dialog.accept();
+      expect(message).toContain('Cart is empty!');
+    });
+
+    await mainPage.cartComponent.clickCartIcon();
+    await mainPage.cartComponent.openCheckout();
+  });
 });
 
 test.describe('Login UI', () => {
@@ -76,7 +89,7 @@ test.describe('Login UI', () => {
     user = UserFactory.createUser();
 
     await mainPage.openPage();
-    await mainPage.registerComponent.startRegister();
+    await mainPage.headerComponent.startRegister();
     await mainPage.registerComponent.registration(user);
     await expect(mainPage.registerComponent.registerStatus).toHaveText(
       'Registration successful!'
@@ -91,7 +104,7 @@ test.describe('Login UI', () => {
 
   test(
     'Login with invalid credentials',
-    { tag: ['@loginInvalid'] },
+    { tag: ['@invalidLogin'] },
     async () => {
       qase.id(19);
       wrongUser = UserFactory.createUserWithWrongPassword();
@@ -108,26 +121,15 @@ test.describe('Registration', () => {
 
   test('Registration', { tag: ['@registrationUI'] }, async ({ page }) => {
     qase.id(10);
+    const user = UserFactory.createUser();
+
     mainPage = new MainPage(page);
     await mainPage.openPage();
-    await mainPage.registerComponent.startRegister();
-    await mainPage.registerComponent.registration();
+    await mainPage.headerComponent.startRegister();
+    await mainPage.registerComponent.registration(user);
     await expect(mainPage.registerComponent.registerStatus).toHaveText(
       'Registration successful!'
     );
-  });
-
-  test('Checkout empty cart', { tag: ['@emptyCheckout'] }, async ({ page }) => {
-    qase.id(6);
-    mainPage = new MainPage(page);
-    page.on('dialog', async (dialog) => {
-      const message = dialog.message();
-      await dialog.accept();
-      expect(message).toContain('Cart is empty!');
-    });
-
-    await mainPage.cartComponent.clickCartIcon();
-    await mainPage.cartComponent.openCheckout();
   });
 });
 
