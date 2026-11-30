@@ -18,7 +18,7 @@ test.describe('Menu Planner tests for authorised user', () => {
     await expect(mainPage.registerComponent.registerStatus).toHaveText(
       'Registration successful!'
     );
-    await mainPage.loginComponent.login(user.email, user.password);
+    await mainPage.loginComponent.login(user);
     await expect(mainPage.userName).toBeVisible();
   });
 
