@@ -4,6 +4,7 @@ export class MainPage extends BasePage {
   constructor(page) {
     super(page);
 
+    this.menuButtons = page.locator('.menu-list .menu-button');
     this.pizzaSectionBtn = page.locator('a[href="/pages/pizza.php"]');
     this.saucesSectionBtn = page.locator('a[href="/pages/sauces.php"]');
     this.productList = page.locator(
