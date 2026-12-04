@@ -264,17 +264,13 @@ test.describe('UI-tests for BurgerShop', { tag: ['@ui'] }, () => {
 
   test.describe('Registration UI', () => {
     let mainPage;
-
-    const existingUser = UserFactory.createUser({
-      fullName: 'Test',
-      email: 'test@gmail.com',
-      password: 'abc123',
-    });
+    let existingUser;
 
     test.beforeEach(async ({ page }) => {
+      existingUser = UserFactory.createUser();
+
       mainPage = new MainPage(page);
       await mainPage.openPage();
-
       await mainPage.headerComponent.startRegister();
       await mainPage.registerComponent.registration(existingUser);
       await expect(mainPage.registerComponent.registerStatus).toBeVisible();
@@ -288,11 +284,7 @@ test.describe('UI-tests for BurgerShop', { tag: ['@ui'] }, () => {
         qase.id(14);
         const register = mainPage.registerComponent;
 
-        const newUser = UserFactory.createUser({
-          fullName: 'NewTest',
-          email: existingUser.email,
-          password: '123abc',
-        });
+        const newUser = UserFactory.createUserWithEmail(existingUser.email);
 
         await test.step('Click the "Register" button in the header', async () => {
           await mainPage.headerComponent.startRegister();
@@ -332,10 +324,7 @@ test.describe('UI-tests for BurgerShop', { tag: ['@ui'] }, () => {
       async ({ request }) => {
         qase.id(2);
 
-        const user = UserFactory.createUser({
-          fullName: 'Test',
-          password: '11111111',
-        });
+        const user = UserFactory.createUser();
 
         await test.step('Send a POST request to the registration endpoint with valid new user credentials', async () => {
           const response = await request.post(

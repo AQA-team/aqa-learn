@@ -2,6 +2,7 @@ import { CartComponent } from './components/cart.component.js';
 import { LoginComponent } from './components/login.component.js';
 import { RegisterComponent } from './components/register.component.js';
 import { HeaderComponent } from './components/header.component.js';
+import { FooterComponent } from './components/footer.component.js';
 
 export class BasePage {
   constructor(page) {
@@ -11,6 +12,7 @@ export class BasePage {
     this.registerComponent = new RegisterComponent(page);
     this.cartComponent = new CartComponent(page);
     this.headerComponent = new HeaderComponent(page);
+    this.footerComponent = new FooterComponent(page);
   }
 
   async openPage(path = '/') {

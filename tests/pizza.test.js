@@ -20,7 +20,7 @@ test.describe('Pizza size button updates price and calories', () => {
     { tag: ['@pizzaSize'] },
     async () => {
       qase.id(15);
-      // Check that the size buttons are visible and that Small is selected by default.
+
       await expect(pizzaPage.smallBtn).toBeVisible();
       await expect(pizzaPage.mediumBtn).toBeVisible();
       await expect(pizzaPage.largeBtn).toBeVisible();
@@ -29,11 +29,9 @@ test.describe('Pizza size button updates price and calories', () => {
       await expect(pizzaPage.mediumBtn).not.toHaveClass(/active/);
       await expect(pizzaPage.largeBtn).not.toHaveClass(/active/);
 
-      // Remember the initial price and calories (Small size)
       const smallPrice = (await pizzaPage.price.textContent()).trim();
       const smallCalories = (await pizzaPage.calories.textContent()).trim();
 
-      // Medium size - Check the button backlight and the price/calorie update
       await pizzaPage.selectMedium();
       await expect(pizzaPage.mediumBtn).toHaveClass(/active/);
       await expect(pizzaPage.smallBtn).not.toHaveClass(/active/);
