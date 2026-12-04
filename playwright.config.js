@@ -11,7 +11,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI ? 4 : undefined,
 
   // Объединили все репортеры в один массив
   reporter: [
@@ -21,6 +21,10 @@ export default defineConfig({
       'playwright-qase-reporter',
       {
         mode: 'testops',
+        logging: {
+          console: false, // Скрывает строки [INFO] qase: See why this test failed...
+          file: false,
+        },
         testops: {
           api: {
             token: process.env.QASE_API_TOKEN,

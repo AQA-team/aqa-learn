@@ -31,4 +31,23 @@ test.describe('UI tests for sauces', () => {
       await expect(await cartItem.calories).toHaveText(`${item.calories}`);
     }
   );
+
+  test(
+    'Shopping cart opens when clicking the cart icon on the Sauces menu page',
+    { tag: ['@sauces', '@cart'] },
+    async ({ page }) => {
+      qase.id(18);
+      const cart = saucesPage.cartComponent;
+
+      await test.step('Verify Sauces section is open and cart icon is visible', async () => {
+        await expect(page).toHaveURL(/\/pages\/sauces\.php/);
+        await expect(cart.cartIcon).toBeVisible();
+      });
+
+      await test.step('Click the shopping cart icon in the header', async () => {
+        await cart.clickCartIcon();
+        await expect(cart.cartSection).toBeVisible();
+      });
+    }
+  );
 });
