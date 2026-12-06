@@ -1,5 +1,9 @@
 {
   "mode": "testops",
+  "logging": {
+    "console": false,
+    "file": false
+  },
   "testops": {
     "project": "BS",
     "api": {
