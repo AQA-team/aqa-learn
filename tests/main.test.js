@@ -4,7 +4,7 @@ import { UserFactory } from './factories/user.factory';
 import { qase } from 'playwright-qase-reporter';
 import CheckoutBuilder from './builders/checkoutBuilder.js';
 
-test.describe('Card Payment', () => {
+test.describe('Card Payment', { tag: ['@UIPayment'] }, () => {
   let mainPage;
   let user;
 
