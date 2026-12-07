@@ -1,4 +1,4 @@
-import { faker } from '@faker-js/faker';
+import { faker } from '@faker-js/faker/locale/en';
 import { ACTIVITY } from '../../pages/menuPlanner.page.js';
 
 export class WeightLossPlanBuilder {
